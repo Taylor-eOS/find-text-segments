@@ -132,8 +132,8 @@ def collect_matching_segments(main_folder=None, output_file=None):
     if not search_terms:
         print("No valid search terms found.")
         return
-    include_assistant = get_yes_no("Include Assistant segments?", True)
     include_user = get_yes_no("Include User segments?", True)
+    include_assistant = get_yes_no("Include Assistant segments?", True)
     if not os.path.isdir(main_folder):
         print(f"Main folder not found: {main_folder}")
         return
@@ -161,3 +161,4 @@ def collect_matching_segments(main_folder=None, output_file=None):
 if __name__ == '__main__':
     load_writings_path()
     collect_matching_segments()
+
