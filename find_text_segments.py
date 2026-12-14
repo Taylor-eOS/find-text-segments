@@ -4,7 +4,6 @@ import json
 FIELD_NAME = 'writings_path'
 SETTINGS_FILE = 'settings_file'
 MAX_SEGMENT_LINES = 100
-
 _state = {
     SETTINGS_FILE: '.script_settings.json',
     FIELD_NAME: ''
@@ -73,14 +72,9 @@ def get_mtime(file_path):
         return 0
 
 def list_text_files(main_folder):
-    scan_dirs = [main_folder]
-    for item in os.listdir(main_folder):
-        item_path = os.path.join(main_folder, item)
-        if os.path.isdir(item_path):
-            scan_dirs.append(item_path)
     file_paths = []
-    for dir_path in scan_dirs:
-        for filename in os.listdir(dir_path):
+    for dir_path, _, filenames in os.walk(main_folder):
+        for filename in filenames:
             if filename.lower().endswith('.txt'):
                 file_paths.append(os.path.join(dir_path, filename))
     return sorted(file_paths, key=get_mtime)
@@ -161,4 +155,3 @@ def collect_matching_segments(main_folder=None, output_file=None):
 if __name__ == '__main__':
     load_writings_path()
     collect_matching_segments()
-
