@@ -4,6 +4,7 @@ import json
 FIELD_NAME = 'writings_path'
 SETTINGS_FILE = 'settings_file'
 MAX_SEGMENT_LINES = 100
+DEDUP_CHARS = 80
 _state = {
     SETTINGS_FILE: '.script_settings.json',
     FIELD_NAME: ''
@@ -101,6 +102,14 @@ def segment_is_wanted(segment, search_terms, include_assistant, include_user):
         return False
     return True
 
+def segment_dedup_key(segment):
+    segment_lower = segment.lower()
+    for prefix in ('user:', 'assistant:'):
+        if segment_lower.startswith(prefix):
+            segment = segment[len(prefix):]
+            break
+    return segment.strip()[:DEDUP_CHARS]
+
 def default_output_path(first_term):
     desktop_dir = os.path.join(os.path.expanduser('~'), 'Desktop')
     os.makedirs(desktop_dir, exist_ok=True)
@@ -141,9 +150,10 @@ def collect_matching_segments(main_folder=None, output_file=None):
         for segment in split_segments(content):
             if not segment_is_wanted(segment, search_terms, include_assistant, include_user):
                 continue
-            if segment in seen_segments:
+            key = segment_dedup_key(segment)
+            if key in seen_segments:
                 continue
-            seen_segments.add(segment)
+            seen_segments.add(key)
             found_segments.append(truncate_segment(segment, MAX_SEGMENT_LINES))
     if not found_segments:
         print(f"No segments found containing all of: {', '.join(search_terms)}")
